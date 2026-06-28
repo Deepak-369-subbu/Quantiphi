@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Automated money manager parsing UPI transactions, categorizing expenses, and tracking savings.">
+  <title>Apex Ledger | Smart UPI Money Manager</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Glowing Blobs -->
+  <div class="glow-bg">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>APEX LEDGER</h1>
+          <p class="subtitle">Smart UPI Money Intelligence</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="resetBtn" class="btn btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+          Reset Demo Data
+        </button>
+      </div>
+    </header>
+
+    <!-- Net Worth Velocity & Splits Tracker Row -->
+    <div class="metrics-row-wrapper">
+      <div id="netWorthVelocityBar" class="velocity-pulse-bar">
+        <span class="pulse-indicator"></span>
+        <span id="netWorthVelocityText" class="pulse-text">Calculating financial direction...</span>
+      </div>
+      <div id="splitsTrackerBar" class="splits-pulse-bar" title="Click to filter pending splits">
+        <span class="splits-emoji">👥</span>
+        <span id="splitsTrackerText" class="splits-text">Owed: Rs. 0.00 (0 Pending)</span>
+      </div>
+    </div>
+
+    <!-- Visual Analytics Block (Top Row) -->
+    <section class="analytics-block glass-panel">
+      <div class="section-title-row">
+        <h3>Visual Budget Analytics</h3>
+        <span class="tag">Live Calculation</span>
+      </div>
+      
+      <div class="analytics-progress-tracks">
+        <!-- Food & Dining -->
+        <div class="track-item" id="track-food">
+          <div class="track-header">
+            <span class="track-title"><span class="track-emoji">🍔</span> Food & Dining</span>
+            <span class="track-amount" id="track-food-amount">Rs. 0.00</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill food-fill" id="track-food-fill" style="width: 0%"></div>
+          </div>
+          <div class="track-footer">
+            <span class="track-percentage" id="track-food-percentage">0% of expenses</span>
+            <span class="track-limit">Budget: Rs. 10,000</span>
+          </div>
+        </div>
+
+        <!-- Travel -->
+        <div class="track-item" id="track-travel">
+          <div class="track-header">
+            <span class="track-title"><span class="track-emoji">🚗</span> Travel & Commute</span>
+            <span class="track-amount" id="track-travel-amount">Rs. 0.00</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill travel-fill" id="track-travel-fill" style="width: 0%"></div>
+          </div>
+          <div class="track-footer">
+            <span class="track-percentage" id="track-travel-percentage">0% of expenses</span>
+            <span class="track-limit">Budget: Rs. 8,000</span>
+          </div>
+        </div>
+
+        <!-- Salary -->
+        <div class="track-item" id="track-salary">
+          <div class="track-header">
+            <span class="track-title"><span class="track-emoji">💼</span> Salary & Income</span>
+            <span class="track-amount" id="track-salary-amount">Rs. 0.00</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill salary-fill" id="track-salary-fill" style="width: 0%"></div>
+          </div>
+          <div class="track-footer">
+            <span class="track-percentage" id="track-salary-percentage">0% of inflow target</span>
+            <span class="track-limit">Target: Rs. 50,000</span>
+          </div>
+        </div>
+
+        <!-- Miscellaneous -->
+        <div class="track-item" id="track-misc">
+          <div class="track-header">
+            <span class="track-title"><span class="track-emoji">💳</span> Miscellaneous</span>
+            <span class="track-amount" id="track-misc-amount">Rs. 0.00</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill misc-fill" id="track-misc-fill" style="width: 0%"></div>
+          </div>
+          <div class="track-footer">
+            <span class="track-percentage" id="track-misc-percentage">0% of expenses</span>
+            <span class="track-limit">Budget: Rs. 15,000</span>
+          </div>
+        </div>
+
+        <!-- Today's Spend Velocity -->
+        <div class="track-item" id="track-velocity" style="border: 1px solid rgba(217, 70, 239, 0.25); background: linear-gradient(135deg, rgba(217, 70, 239, 0.05), rgba(99, 102, 241, 0.02));">
+          <div class="track-header">
+            <span class="track-title"><span class="track-emoji">⚡</span> Today's Burn Rate</span>
+            <span class="track-amount" id="track-velocity-amount">Rs. 0.00</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill velocity-fill" id="track-velocity-fill" style="width: 0%; background: linear-gradient(135deg, #d946ef, #8b5cf6);"></div>
+          </div>
+          <div class="track-footer">
+            <span class="track-percentage" id="track-velocity-percentage">0% of daily threshold</span>
+            <span class="track-limit">Threshold: Rs. 5,000</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="app-grid">
+      
+      <!-- LEFT SECTION: Overview, Metrics & Parser Console -->
+      <section class="left-panel">
+        
+        <!-- Global Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-card glass-panel" id="metric-income">
+            <div class="metric-icon income">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+            </div>
+            <div class="metric-data">
+              <span class="metric-label">Total Inflow</span>
+              <h2 id="totalIncomeVal">Rs. 0.00</h2>
+              <span class="sub-points" id="incomeDailyAvgVal">Daily: Rs. 0.00 / day</span>
+            </div>
+          </div>
+
+          <div class="metric-card glass-panel" id="metric-expenses">
+            <div class="metric-icon expense">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+            </div>
+            <div class="metric-data">
+              <span class="metric-label">Total Outflow</span>
+              <h2 id="totalExpensesVal">Rs. 0.00</h2>
+              <span class="sub-points" id="expenseDailyAvgVal" style="color: #fda4af;">Daily: Rs. 0.00 / day</span>
+            </div>
+          </div>
+
+          <div class="metric-card glass-panel" id="metric-balance">
+            <div class="metric-icon balance">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6v12"></path><path d="M8 10h8"></path><path d="M8 14h8"></path></svg>
+            </div>
+            <div class="metric-data">
+              <span class="metric-label">Net Balance</span>
+              <h2 id="netBalanceVal">Rs. 0.00</h2>
+            </div>
+          </div>
+
+          <div class="metric-card glass-panel highlight-card" id="metric-savings">
+            <div class="metric-icon savings">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon><line x1="12" y1="22" x2="12" y2="15.5"></line><polyline points="22 8.5 12 15.5 2 8.5"></polyline><polyline points="2 15.5 12 8.5 22 15.5"></polyline><line x1="12" y1="2" x2="12" y2="8.5"></line></svg>
+            </div>
+            <div class="metric-data">
+              <span class="metric-label">Expected Savings</span>
+              <h2 id="expectedSavingsVal">Rs. 0.00</h2>
+              <span class="sub-points" id="expectedPointsVal">0 Points projected</span>
+            </div>
+          </div>
+
+          <div class="metric-card glass-panel" id="metric-velocity" style="border: 1px solid rgba(217, 70, 239, 0.25); background: linear-gradient(135deg, rgba(217, 70, 239, 0.08), rgba(99, 102, 241, 0.05));">
+            <div class="metric-icon" style="background: rgba(217, 70, 239, 0.1); color: var(--accent-pink); border: 1px solid rgba(217, 70, 239, 0.25);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </div>
+            <div class="metric-data">
+              <span class="metric-label">Burn Rate Today</span>
+              <h2 id="burnRateTodayVal">Rs. 0.00</h2>
+              <span class="sub-points" id="burnRateDateLabel" style="color: var(--text-muted);">For 2026-06-28</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Automated Parser Console -->
+        <section class="parser-console glass-panel">
+          <div class="section-title-row">
+            <h3>Automated SMS Alert Parser</h3>
+            <span class="console-indicator"><span class="pulse-dot"></span> Live Stream Active</span>
+          </div>
+          <p class="description-text">Paste unstructured bank transaction alerts or UPI notifications. The system auto-extracts values, detects direction, assigns tags, and projects savings.</p>
+          
+          <form id="parserForm">
+            <div class="input-wrapper">
+              <textarea 
+                id="rawTextInput" 
+                placeholder="e.g., Sent Rs. 450 to Uber for a cab ride or Received Rs. 15000 stipend from Company"
+                required
+              ></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="submitBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                Ingest Transaction
+              </button>
+            </div>
+          </form>
+
+          <!-- Quick Seed Templates -->
+          <div class="preset-presets">
+            <span class="preset-label">Quick Test Templates:</span>
+            <div class="presets-row">
+              <button class="preset-chip" data-text="Paid Rs. 350 to Zomato for pizza order">🍕 Zomato Lunch</button>
+              <button class="preset-chip" data-text="Spent Rs. 1,200 on Swiggy dinner with Cashback cashback rewards applied">🛍️ Swiggy Cashback</button>
+              <button class="preset-chip" data-text="Sent Rs. 650 to Uber on UPI">🚗 Uber Ride</button>
+              <button class="preset-chip" data-text="Received Rs. 12,000 from Employer stipend salary">💼 Stipend Inflow</button>
+              <button class="preset-chip" data-text="Received Rs. 3,500 from Rohit for trip split">💸 Split Cash</button>
+              <button class="preset-chip" data-text="Spent Rs. 4,500 on Amazon for headphone purchase">📦 Amazon Cashback</button>
+            </div>
+          </div>
+        </section>
+
+      </section>
+
+      <!-- RIGHT SECTION: chronological timeline statement feed -->
+      <section class="right-panel">
+        
+        <div class="timeline-container glass-panel">
+          <div class="timeline-header">
+            <div>
+              <h3>Transaction Stream</h3>
+              <p class="timeline-meta" id="timelineCount">0 transactions recorded</p>
+            </div>
+            <div class="timeline-filters">
+              <!-- Stream Category Filter Dropdown -->
+              <div class="category-dropdown-wrapper">
+                <select id="streamFilterSelect" class="category-select" style="font-size: 0.72rem; padding: 0.25rem 1.75rem 0.25rem 0.75rem;" title="Filter transactions by category">
+                  <option value="ALL">All Categories</option>
+                  <option value="Food & Dining">🍔 Food & Dining</option>
+                  <option value="Travel & Commute">🚗 Travel & Commute</option>
+                  <option value="Salary & Income">💼 Salary & Income</option>
+                  <option value="Miscellaneous">💳 Miscellaneous</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recurring Commitments Summary Block -->
+          <div class="fixed-commitments-block" id="commitmentsBlock" style="display: none;">
+            <div class="commitments-info">
+              <span class="commitments-emoji">🔄</span>
+              <span>Total Fixed Commitments This Month: <strong id="commitmentsTotalVal">Rs. 0.00</strong></span>
+            </div>
+            <span class="commitments-label">Subscription Detector</span>
+          </div>
+
+          <!-- Chronological Scrolling Timeline -->
+          <div class="timeline-feed" id="transactionsFeed">
+            <!-- Loading Indicator -->
+            <div class="loading-state">
+              <div class="spinner"></div>
+              <p>Fetching transaction stream...</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 Apex Ledger Inc. Powered by Server-Side Financial Data Reducer.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
